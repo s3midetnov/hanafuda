@@ -1,0 +1,153 @@
+:root {
+  --table: #1d2a3a;
+  --raised: #2a3b50;
+  --line: #40546c;
+  --paper: #f4eee1;
+  --dim: #a9b6c4;
+  --red: #d8432f;
+  --gold: #e9b949;
+  color-scheme: dark;
+  font: 16px/1.4 system-ui, sans-serif;
+  background: var(--table);
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+a { color: inherit; }
+
+button, input:not([type='checkbox']) {
+  font: inherit; color: inherit; min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--raised);
+}
+button { cursor: pointer; touch-action: manipulation; font-weight: 600; }
+button small { display: block; font-weight: 400; }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+button.quiet { background: none; border-color: transparent; color: var(--dim); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.notice {
+  position: fixed; z-index: 2; inset: calc(8px + env(safe-area-inset-top)) 12px auto; max-width: 460px; margin: auto;
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px;
+  background: var(--paper); color: #22303f; box-shadow: 0 6px 24px #0008;
+}
+.notice span { flex: 1; }
+.notice button { background: none; border-color: #22303f55; }
+
+/* Home and lobby */
+.home, .lobby {
+  max-width: 460px; min-height: 100dvh; margin: auto; display: flex; flex-direction: column; gap: 20px;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+}
+.masthead { display: flex; align-items: center; gap: 16px; }
+.masthead > span { font: 700 40px/1 'Hiragino Mincho ProN', 'Yu Mincho', serif; writing-mode: vertical-rl; color: var(--red); }
+.masthead h1 { font-size: 36px; }
+.masthead p, .home footer, .hint { color: var(--dim); }
+.home section { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.home h2 { font-size: 20px; }
+.home footer { font-size: 13px; }
+.setting, .toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.toggle small { display: block; color: var(--dim); }
+.toggle input { width: 24px; height: 24px; accent-color: var(--red); flex: none; }
+.segmented { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segmented button { flex: 1; border: 0; border-radius: 0; min-width: 52px; }
+.segmented button[aria-pressed='true'] { background: var(--paper); color: #22303f; }
+.join { display: flex; gap: 8px; }
+.join input { flex: 1; min-width: 0; letter-spacing: .1em; }
+.lobby { justify-content: center; text-align: center; }
+.lobby h1 { font-size: 26px; }
+.code { font: 700 44px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; color: var(--gold); user-select: all; }
+
+/* Cards */
+.card { display: block; width: 100%; height: auto; aspect-ratio: 512 / 839; border-radius: 6%/4%; user-select: none; overflow: hidden; font-size: 10px; }
+.grid-box { min-width: 0; min-height: 0; display: grid; place-items: center; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: var(--gap); }
+.card-button { padding: 0; min-height: 0; border: 0; background: none; border-radius: 6%/4%; }
+.card-button.picked { transform: translateY(-6px); outline: 3px solid var(--gold); }
+.card.fresh { outline: 2px solid var(--gold); animation: drop .25s ease-out; }
+@keyframes drop { from { transform: translateY(-12px); opacity: 0; } }
+.deck { position: relative; }
+.deck span {
+  position: absolute; inset: auto 0 8%; margin: auto; width: fit-content; padding: 0 8px; border-radius: 99px;
+  background: var(--table); font-weight: 700; font-size: 14px;
+}
+
+/* Game */
+.game {
+  height: 100dvh; max-width: 720px; margin: auto; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+  padding: env(safe-area-inset-top) 8px calc(8px + env(safe-area-inset-bottom));
+}
+.bar { display: flex; justify-content: space-between; align-items: center; }
+.bar button { min-width: 64px; padding: 4px 8px; }
+.round { display: flex; gap: 8px; align-items: baseline; }
+.round small, .dim { color: var(--dim); font-size: 13px; }
+.player { padding: 4px 8px 6px; border-radius: 8px; background: var(--raised); border-left: 4px solid transparent; }
+.player.turn { border-left-color: var(--gold); }
+.who { display: flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
+.who .dim { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.score { margin-left: auto; flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tag { font-size: 12px; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; }
+.tag.hot { background: var(--red); border-color: var(--red); color: #fff; }
+.piles { display: flex; justify-content: space-between; gap: 8px; height: 42px; margin-top: 4px; }
+/* Plains give up space first; the valuable piles stay readable. */
+.pile { display: flex; flex: 0 1 auto; min-width: 0; gap: 4px; }
+.pile.kasu { flex-shrink: 6; min-width: 70px; justify-content: flex-end; }
+.pile small { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.stack { display: flex; min-width: 0; }
+/* Cards shrink their slots, not themselves, so a full pile overlaps. */
+.stack span { flex: 0 1 25px; width: 25px; min-width: 0; }
+.stack span:last-child { flex-shrink: 0; }
+.stack .card { width: 24px; max-width: none; }
+.field { flex: 1; margin: 2px; }
+.logs { display: flex; gap: 8px; height: 38px; overflow: hidden; }
+.logs > div { display: flex; align-items: center; gap: 6px; }
+.logs .older { opacity: .5; }
+.logs small { white-space: nowrap; font-size: 12px; color: var(--dim); }
+.logs b { color: var(--gold); }
+.placement { display: flex; align-items: center; gap: 2px; }
+.placement .card { width: 21px; }
+.placement i { font-style: normal; color: var(--dim); }
+.status { min-height: 22px; text-align: center; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.status.active { color: var(--gold); font-weight: 600; }
+.hand-area { flex: 0 0 31%; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.hand-area > :last-child { flex: 1; }
+.held { flex: none; display: flex; justify-content: center; gap: 4px; }
+.held .card { width: 32px; }
+.hand { margin: 8px 4px 2px; }
+.panel { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 0; }
+/* Long yaku lists scroll; the buttons below them stay in place. */
+.details { min-height: 0; overflow-y: auto; }
+.panel p { color: var(--dim); text-align: center; font-size: 14px; }
+.panel.choose { flex-direction: row; align-items: center; gap: 14px; overflow: visible; }
+.panel.choose .card { width: auto; height: min(130px, 18dvh); }
+.panel h2 { font-size: 22px; text-align: center; color: var(--gold); }
+.panel h3 { font-size: 17px; text-align: center; }
+.lines li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.actions { display: flex; gap: 8px; flex: none; }
+.actions button { flex: 1; }
+
+/* Sheets */
+.sheet {
+  width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0;
+  border-radius: 16px 16px 0 0; background: var(--table); color: inherit;
+}
+.sheet::backdrop { background: #000a; }
+.sheet-body { padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; background: var(--table); }
+.yaku-list li { padding: 12px 0; border-top: 1px solid var(--line); }
+.yaku-list li.off { opacity: .5; }
+.yaku-list p { font-size: 14px; color: var(--dim); }
+.yaku-list b { color: var(--gold); }
+.yaku-head { display: flex; justify-content: space-between; gap: 12px; }
+.yaku-list .done .yaku-head { color: var(--gold); font-weight: 700; }
+.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.progress { color: var(--dim); margin-right: 12px; }
+.yaku-cards { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.yaku-cards .card { width: 34px; }
+.yaku-cards .missing { opacity: .4; }
+.yaku-cards .lost { opacity: .15; }
+
+@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } }

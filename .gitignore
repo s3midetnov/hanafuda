@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+*.local
+e2e/shots
+client/dist-e2e
