@@ -11,9 +11,10 @@ export interface ServerOptions {
   limits?: RoomLimits;
   maxConnections?: number;
   heartbeatMs?: number;
+  /** Connections sending more than this are closed. */
+  messagesPerSecond?: number;
 }
 
-const MAX_MESSAGES_PER_SECOND = 20;
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
 /** Validates untrusted input. */
@@ -58,7 +59,7 @@ function parseAction(a: any): Action | null {
 }
 
 export function startServer(opts: ServerOptions): { http: Server; rooms: Rooms; close(): void } {
-  const { allowedOrigins, limits = DEFAULT_LIMITS, maxConnections = 500, heartbeatMs = 25_000 } = opts;
+  const { allowedOrigins, limits = DEFAULT_LIMITS, maxConnections = 500, heartbeatMs = 25_000, messagesPerSecond = 20 } = opts;
   const rooms = new Rooms(limits);
   const http = createServer((req, res) => {
     const ok = req.url === '/health';
@@ -75,7 +76,7 @@ export function startServer(opts: ServerOptions): { http: Server; rooms: Rooms; 
 
   wss.on('connection', (ws) => {
     let room: Room | null = null;
-    let budget = MAX_MESSAGES_PER_SECOND;
+    let budget = messagesPerSecond;
     let budgetAt = Date.now();
     alive.add(ws);
 
@@ -98,7 +99,7 @@ export function startServer(opts: ServerOptions): { http: Server; rooms: Rooms; 
     ws.on('message', (data) => {
       const now = Date.now();
       if (now - budgetAt >= 1000) {
-        budget = MAX_MESSAGES_PER_SECOND;
+        budget = messagesPerSecond;
         budgetAt = now;
       }
       if (--budget < 0) return ws.close(1008, 'rate limit');

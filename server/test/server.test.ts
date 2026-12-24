@@ -27,6 +27,7 @@ class Peer {
   inbox: ServerMessage[] = [];
   raw: string[] = [];
   closed = false;
+  closeReason = '';
   private wake: (() => void)[] = [];
   private constructor(public ws: WebSocket) {
     ws.on('message', (d) => {
@@ -34,7 +35,7 @@ class Peer {
       this.inbox.push(JSON.parse(d.toString()));
       this.wake.splice(0).forEach((f) => f());
     });
-    ws.on('close', () => { this.closed = true; });
+    ws.on('close', (code, reason) => { this.closed = true; this.closeReason = `${code} ${reason}`; });
   }
   static async open(url: string, origin = ORIGIN): Promise<Peer> {
     const ws = new WebSocket(url, { origin });
@@ -49,7 +50,7 @@ class Peer {
     for (;;) {
       const i = this.inbox.findIndex(test);
       if (i >= 0) return this.inbox.splice(0, i + 1)[i] as T;
-      if (Date.now() > deadline) throw new Error('timeout; last: ' + this.raw.at(-1)?.slice(0, 200));
+      if (Date.now() > deadline) throw new Error(`timeout; closed: ${this.closeReason || 'no'}; last: ` + this.raw.at(-1)?.slice(0, 200));
       await new Promise<void>((r) => { this.wake.push(r); setTimeout(r, 100); });
     }
   }
@@ -80,7 +81,8 @@ function move(m: RoomMessage): Action {
 }
 
 it('plays a full match with a reconnect every few turns, never leaking hidden cards', async () => {
-  const url = await boot();
+  // The scripted players are much faster than people.
+  const url = await boot({ messagesPerSecond: 10_000 });
   const p = await pair(url);
   const peers = [p.a, p.b];
   let msgs = [p.ma, p.mb];
