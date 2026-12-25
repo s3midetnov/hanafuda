@@ -10,13 +10,15 @@ export function cardName(id: number): string {
   return `${t.months[month - 1]}, ${t.flowers[month - 1]}, ${t.cardTypes[type]}`;
 }
 
-export function CardImage({ id, className = '' }: { id: number | null; className?: string }) {
+/** `moves` marks the one place on the table where a card is, so its movement can be animated. */
+export function CardImage({ id, className = '', moves = false }: { id: number | null; className?: string; moves?: boolean }) {
   return (
     <img
       className={`card ${className}`}
       src={artUrl(id === null ? 'card_back' : CARDS[id].key)}
       alt={id === null ? t.cardBack : cardName(id)}
       data-card={id ?? undefined}
+      data-flip={moves && id !== null ? id : undefined}
       draggable={false}
       width={512}
       height={839}

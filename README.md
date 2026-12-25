@@ -76,7 +76,7 @@ Check: `https://hanafuda.semidetnov.com/health` answers `ok`.
 - Hanami-zake and tsukimi-zake need another yaku. A November card on the field blocks hanami-zake, a December card blocks tsukimi-zake.
 - After koi-koi you are asked again only when a yaku is new or worth more than before.
 - A yaku completed with the last hand card stops the round automatically.
-- If hands run out, the dealer gets 1 point. The round winner deals next.
+- If hands run out, the dealer gets 1 point. The round winner starts the next round and deals.
 - Four cards of one month on the field at the start: redeal.
 - Rules without a setting are constants in `engine/src/rules.ts` (`HOUSE_RULES`): sake cup as kasu, viewing yaku supporting each other, winning deals.
 

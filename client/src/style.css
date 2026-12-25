@@ -67,8 +67,9 @@ button.quiet { background: none; border-color: transparent; color: var(--dim); }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: var(--gap); }
 .card-button { padding: 0; min-height: 0; border: 0; background: none; border-radius: 6%/4%; }
 .card-button.picked { transform: translateY(-6px); outline: 3px solid var(--gold); }
-.card.fresh { outline: 2px solid var(--gold); animation: drop .25s ease-out; }
-@keyframes drop { from { transform: translateY(-12px); opacity: 0; } }
+/* A played card lies slightly off the card it matches. */
+.slot { position: relative; }
+.slot .cover { position: absolute; left: 16%; top: 14%; box-shadow: -2px -2px 8px #000a; }
 .deck { position: relative; }
 .deck span {
   position: absolute; inset: auto 0 8%; margin: auto; width: fit-content; padding: 0 8px; border-radius: 99px;
@@ -80,9 +81,11 @@ button.quiet { background: none; border-color: transparent; color: var(--dim); }
   height: 100dvh; max-width: 720px; margin: auto; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
   padding: env(safe-area-inset-top) 8px calc(8px + env(safe-area-inset-bottom));
 }
-.bar { display: flex; justify-content: space-between; align-items: center; }
-.bar button { min-width: 64px; padding: 4px 8px; }
-.round { display: flex; gap: 8px; align-items: baseline; }
+.bar { display: flex; align-items: center; min-height: 48px; }
+.bar button { min-width: 44px; padding: 4px 8px; }
+.round { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.round .card { width: 27px; }
+.round small { display: block; }
 .round small, .dim { color: var(--dim); font-size: 13px; }
 .player { padding: 4px 8px 6px; border-radius: 8px; background: var(--raised); border-left: 4px solid transparent; }
 .player.turn { border-left-color: var(--gold); }
@@ -102,15 +105,8 @@ button.quiet { background: none; border-color: transparent; color: var(--dim); }
 .stack span:last-child { flex-shrink: 0; }
 .stack .card { width: 24px; max-width: none; }
 .field { flex: 1; margin: 2px; }
-.logs { display: flex; gap: 8px; height: 38px; overflow: hidden; }
-.logs > div { display: flex; align-items: center; gap: 6px; }
-.logs .older { opacity: .5; }
-.logs small { white-space: nowrap; font-size: 12px; color: var(--dim); }
-.logs b { color: var(--gold); }
-.placement { display: flex; align-items: center; gap: 2px; }
-.placement .card { width: 21px; }
-.placement i { font-style: normal; color: var(--dim); }
 .status { min-height: 22px; text-align: center; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.status.caption { color: var(--paper); }
 .status.active { color: var(--gold); font-weight: 600; }
 .hand-area { flex: 0 0 31%; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .hand-area > :last-child { flex: 1; }
@@ -128,8 +124,17 @@ button.quiet { background: none; border-color: transparent; color: var(--dim); }
 .lines li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
 .actions { display: flex; gap: 8px; flex: none; }
 .actions button { flex: 1; }
+.actions .follow { flex: 1; padding: 12px 0; }
 
 /* Sheets */
+.chronicle { margin: 0; padding: 0; list-style: none; }
+.chronicle li { padding: 10px 0 10px 10px; border-top: 1px solid var(--line); border-left: 4px solid transparent; }
+.chronicle li.mine { border-left-color: var(--gold); }
+.chronicle h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.step { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 14px; }
+.step span:first-child { width: 48px; }
+.step span { color: var(--dim); }
+.step .card { width: 32px; }
 .sheet {
   width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0;
   border-radius: 16px 16px 0 0; background: var(--table); color: inherit;
@@ -150,4 +155,3 @@ button.quiet { background: none; border-color: transparent; color: var(--dim); }
 .yaku-cards .missing { opacity: .4; }
 .yaku-cards .lost { opacity: .15; }
 
-@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } }

@@ -114,12 +114,16 @@ export class Rooms {
     if (seat === null || !room.game || ver !== room.ver) return;
     const { phase } = room.game;
     if (phase !== 'roundEnd' && phase !== 'matchEnd') return;
+    if (phase === 'roundEnd') {
+      if (room.game.result?.winner !== seat) return;
+      room.game = nextRound(room.game, secureShuffle);
+      this.changed(room);
+      return;
+    }
     room.players[seat]!.ready = true;
     room.lastActivity = this.now();
     if (room.players.every((p) => p?.ready)) {
-      room.game = phase === 'roundEnd'
-        ? nextRound(room.game, secureShuffle)
-        : newMatch(room.rules, randomInt(2) as Seat, secureShuffle);
+      room.game = newMatch(room.rules, randomInt(2) as Seat, secureShuffle);
       for (const p of room.players) p!.ready = false;
       this.changed(room);
     } else {

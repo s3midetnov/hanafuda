@@ -2,7 +2,7 @@ import type { Action, PlayerView } from './game';
 import type { Rules } from './rules';
 
 /** Bump on any incompatible message or rules change. */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 6;
@@ -13,7 +13,7 @@ export type ClientMessage =
   /** Takes a free seat, or returns to the seat already held by this token. */
   | { t: 'join'; v: number; token: string; code: string }
   | { t: 'act'; ver: number; action: Action }
-  /** Next round, or a rematch once the match is over. */
+  /** Next round (only the winner decides), or a rematch (both must agree). */
   | { t: 'ready'; ver: number }
   | { t: 'leave' }
   | { t: 'ping' };

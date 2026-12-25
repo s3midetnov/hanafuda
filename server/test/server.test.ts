@@ -101,7 +101,13 @@ it('plays a full match with a reconnect every few turns, never leaking hidden ca
     if (v0.phase === 'matchEnd') break;
     const ver = msgs[0].ver;
     if (v0.phase === 'roundEnd') {
-      peers.forEach((x) => x.send({ t: 'ready', ver }));
+      // Only the winner may start the next round.
+      const winner = v0.result!.winner === v0.seat ? 0 : 1;
+      peers[1 - winner].send({ t: 'ready', ver });
+      peers[1 - winner].send({ t: 'ping' });
+      await peers[1 - winner].until((m) => m.t === 'pong');
+      expect(peers[winner].inbox).toEqual([]);
+      peers[winner].send({ t: 'ready', ver });
     } else {
       const i = v0.turn === v0.seat ? 0 : 1;
       if (step % 7 === 0) {

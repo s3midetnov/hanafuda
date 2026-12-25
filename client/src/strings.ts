@@ -1,4 +1,6 @@
-import type { CardType, EndReason, ErrorCode, YakuId } from '@hanafuda/engine';
+import { monthOf, type CardType, type EndReason, type ErrorCode, type YakuId } from '@hanafuda/engine';
+
+const FLOWERS = ['pine', 'plum', 'cherry', 'wisteria', 'iris', 'peony', 'bush clover', 'susuki grass', 'chrysanthemum', 'maple', 'willow', 'paulownia'];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -8,7 +10,7 @@ const en = {
   subtitle: 'Koi-Koi for two',
   points: (n: number) => plural(n, 'point', 'points'),
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  flowers: ['pine', 'plum', 'cherry', 'wisteria', 'iris', 'peony', 'bush clover', 'susuki grass', 'chrysanthemum', 'maple', 'willow', 'paulownia'],
+  flowers: FLOWERS,
   cardTypes: { hikari: 'light', tane: 'animal', tanzaku: 'ribbon', kasu: 'plain' } satisfies Record<CardType, string>,
   pileNames: { hikari: 'Lights', tane: 'Animals', tanzaku: 'Ribbons', kasu: 'Plains' } satisfies Record<CardType, string>,
   cardBack: 'Face-down card',
@@ -53,10 +55,22 @@ const en = {
   tapAgain: 'Tap it again to play',
   opponentTurn: 'Opponent is playing',
   opponentDeciding: 'Opponent is deciding: koi-koi or stop',
-  chooseMatch: 'Choose which card to take',
+  chooseMatchHand: 'Your card fits two: choose which to take',
+  chooseMatchDeck: 'You drew a card that fits two: choose which to take',
   opponentOffline: (time: string) => `Opponent is offline. Room closes in ${time}`,
-  playedLog: { you: 'You', opponent: 'Opp.' },
-  calledKoikoi: 'koi-koi!',
+  opponentChoosing: 'Opponent is choosing which card to take',
+  opponentKoikoi: 'Opponent calls koi-koi!',
+  /** Caption for one step of a turn; must fit on one line of a phone. */
+  event: (mine: boolean, from: 'hand' | 'deck', card: number, took: number) =>
+    `${mine ? 'You' : 'Opponent'} ${from === 'hand' ? 'played' : 'drew'} ${FLOWERS[monthOf(card) - 1]}: ${took ? `took ${took}` : 'no match'}`,
+
+  chronicle: 'Chronicle',
+  chronicleHint: (month: string) => `Every turn of the ${month} round, newest first.`,
+  chronicleEmpty: 'No turns yet.',
+  playedFromHand: 'Played',
+  drewFromDeck: 'Drew',
+  tookCards: 'and took',
+  staysOnTable: 'no match, stays on the table',
 
   decideTitle: 'You have a yaku',
   koikoi: 'Koi-koi',
@@ -75,6 +89,7 @@ const en = {
   nextRound: 'Next round',
   rematch: 'Rematch',
   waitingReady: 'Waiting for opponent…',
+  winnerContinues: 'Opponent starts the next round',
   opponentIsReady: 'Opponent is ready',
 
   leave: 'Leave game',

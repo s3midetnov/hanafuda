@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client", "vite-plugin-pwa/react"]
   },
-  "include": ["engine", "server/src", "server/test", "client/src", "client/vite.config.ts"]
+  "include": ["engine", "server/src", "server/test", "client/src", "client/test", "client/vite.config.ts"]
 }

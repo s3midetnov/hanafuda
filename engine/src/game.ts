@@ -54,7 +54,7 @@ export interface PublicState {
   declared: [Declared, Declared];
   /** Card waiting for a match choice. */
   pending: number | null;
-  /** Current turn first, then the one before it. */
+  /** Every turn of the round, newest first. */
   log: TurnLog[];
   result: RoundResult | null;
   /** Points per finished round, [seat 0, seat 1]. */
@@ -199,7 +199,7 @@ export function currentYaku(s: PublicState & { house?: HouseRules }, seat: Seat)
 function startTurn(s: GameState, seat: Seat): void {
   s.turn = seat;
   s.phase = 'play';
-  s.log = [{ seat, hand: null, deck: null, koikoi: false }, ...s.log.slice(0, 1)];
+  s.log = [{ seat, hand: null, deck: null, koikoi: false }, ...s.log];
 }
 
 function place(s: GameState, card: number, from: 'hand' | 'deck'): void {

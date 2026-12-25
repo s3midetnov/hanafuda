@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 const SERVER = 8799;
 const SITE = 4199;
 const BASE = `http://localhost:${SITE}/hanafuda/`;
-const env = { ...process.env, VITE_SERVER_URL: `ws://localhost:${SERVER}`, PORT: String(SERVER), ALLOWED_ORIGINS: `http://localhost:${SITE}` };
+const env = { ...process.env, VITE_PLAYBACK_SPEED: '20', VITE_SERVER_URL: `ws://localhost:${SERVER}`, PORT: String(SERVER), ALLOWED_ORIGINS: `http://localhost:${SITE}` };
 const vite = 'node_modules/.bin/vite';
 const children = [];
 const run = (cmd, args) => children.push(spawn(cmd, args, { env, stdio: 'inherit' }));
@@ -55,7 +55,8 @@ try {
   await Promise.all([a, b].map((p) => p.locator('.game').waitFor()));
   await shot(a, '3-game');
 
-  const layoutOk = (p) => p.evaluate(() => {
+  const layoutOk = (p) => p.evaluate(async () => {
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
     const bad = [];
     if (document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls');
     for (const who of document.querySelectorAll('.who')) if (who.scrollWidth > who.clientWidth) bad.push('player header overflows');
@@ -84,6 +85,8 @@ try {
         await once(p, '7-round-end');
         await next.click();
         await next.waitFor({ state: 'hidden' });
+        const rival = p === a ? b : a;
+        assert(!(await rival.getByRole('button', { name: 'Next round' }).isVisible()));
         moved = true;
         continue;
       }
@@ -101,7 +104,13 @@ try {
       } else if (await p.locator('.hand .card-button').count()) {
         turns++;
         assert.deepEqual(await layoutOk(p), []);
-        if (turns === 9) await shot(p, '4-midgame');
+        if (turns === 9) {
+          await shot(p, '4-midgame');
+          await p.getByRole('button', { name: 'Chronicle' }).click();
+          assert.equal(await p.locator('.chronicle li').count(), 8);
+          await shot(p, '4-chronicle');
+          await p.getByRole('button', { name: 'Close' }).click();
+        }
         if (turns === 5) {
           // Reload mid-turn: must return to the same seat and hand.
           const hand = () => p.locator('.hand img').evaluateAll((x) => x.map((i) => i.dataset.card));
@@ -124,7 +133,7 @@ try {
         await card.click();
       } else continue;
       moved = true;
-      await p.waitForFunction((h) => document.querySelector('.game')?.dataset.ver !== h, before);
+      await p.waitForFunction((h) => document.querySelector('.game')?.dataset.ver > Number(h), before);
     }
     if (!moved) await a.waitForTimeout(20);
   }
